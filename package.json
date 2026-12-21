@@ -10,6 +10,7 @@
     "dev": "npm --prefix apps/web run dev",
     "dev:api": "npm --prefix apps/api run dev",
     "build": "npm --prefix apps/api run build && npm --prefix apps/web run build",
+    "start": "npm --prefix apps/api run start",
     "prisma:push": "npm --prefix apps/api run prisma:push",
     "prisma:studio": "npm --prefix apps/api run prisma:studio",
     "test": "npm --prefix apps/api test",
