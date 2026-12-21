@@ -47,10 +47,15 @@ export function buildApp() {
 
   app.get("/health", async () => ({ status: "ok" }));
 
-  // The address a phone on the same network can use to reach this API.
+  // The address a phone on the same network (or behind a reverse proxy) can use to reach this API.
   // Kept separate from /health so the dashboard's own /health route does not
   // collide with it in the dev proxy.
-  app.get("/server-info", async () => ({ lanUrl: lanUrl(env.PORT) }));
+  app.get("/server-info", async (req) => {
+    const proto = (req.headers["x-forwarded-proto"] as string | undefined)?.split(",")[0]?.trim();
+    const host = (req.headers["x-forwarded-host"] as string | undefined)?.split(",")[0]?.trim() || req.headers.host;
+    if (proto && host) return { lanUrl: `${proto}://${host}` };
+    return { lanUrl: lanUrl(env.PORT) };
+  });
 
   app.register(authRoutes, { prefix: "/auth" });
   app.register(publicRoutes, { prefix: "/v1" });
